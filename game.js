@@ -54,6 +54,7 @@
     howToPlayBtn: document.getElementById("howToPlayBtn"),
     exitBtn: document.getElementById("exitBtn"),
     backFromHowToBtn: document.getElementById("backFromHowToBtn"),
+    playFromHowToBtn: document.getElementById("playFromHowToBtn"),
     returnFromExitBtn: document.getElementById("returnFromExitBtn"),
     menuReturnBtn: document.getElementById("menuReturnBtn"),
   };
@@ -70,8 +71,8 @@
       ui.phaseBadge.textContent = "Phase 2 · Main Menu";
       ui.statusText.textContent = "Main menu active • Select an option to continue";
     } else if (mode === "howToPlay") {
-      ui.phaseBadge.textContent = "Phase 2 · How to Play";
-      ui.statusText.textContent = "Viewing instructions";
+      ui.phaseBadge.textContent = "Phase 3 · How to Play";
+      ui.statusText.textContent = "Viewing instructions • Back to Menu or Play";
     } else if (mode === "playing") {
       ui.phaseBadge.textContent = "Monolith Court · Active";
       ui.statusText.textContent = "Game active • 960 × 600";
@@ -92,6 +93,10 @@
 
     ui.backFromHowToBtn.addEventListener("click", () => {
       setScreen("menu");
+    });
+
+    ui.playFromHowToBtn.addEventListener("click", () => {
+      setScreen("playing");
     });
 
     ui.exitBtn.addEventListener("click", () => {

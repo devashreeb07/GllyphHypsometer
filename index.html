@@ -32,15 +32,46 @@
 
       <!-- How to Play Overlay -->
       <section id="howToPlayOverlay" class="overlay hidden" aria-label="How to Play">
-        <div class="menu-panel info-panel">
+        <div class="menu-panel howto-panel">
+          <p class="menu-eyebrow">Field Manual</p>
           <h2 class="panel-heading">How to Play</h2>
           <div class="menu-divider" aria-hidden="true"></div>
-          <ul class="instructions-list">
-            <li>Observe the ancient glyphs carved across the sandstone monoliths.</li>
-            <li>Measure the elevation and alignment of each monolith glyph using the hypsometer.</li>
-            <li>Stay focused as the court shifts and higher monolith tiers unlock.</li>
-          </ul>
-          <button id="backFromHowToBtn" class="stone-btn stone-btn--primary" type="button">Back to Menu</button>
+
+          <div class="howto-grid">
+            <div class="howto-card">
+              <h3 class="howto-subheading">Objective</h3>
+              <p class="howto-text">
+                Survey the ancient sandstone monolith court by measuring the true elevation of glowing glyphs.
+                Complete each alignment before your survey timer expires to advance to higher monolith tiers.
+              </p>
+            </div>
+
+            <div class="howto-card">
+              <h3 class="howto-subheading">Measuring Nodes</h3>
+              <ol class="howto-steps">
+                <li><strong>Activate</strong> a carved sandstone node by clicking it or pressing <kbd>Space</kbd> while hovering.</li>
+                <li><strong>Connect</strong> it to a target glyph or second node to cast a golden sightline beam.</li>
+                <li><strong>Confirm</strong> the angle and elevation reading to lock the measurement and score points.</li>
+              </ol>
+            </div>
+
+            <div class="howto-card howto-card--full">
+              <h3 class="howto-subheading">Controls</h3>
+              <div class="controls-grid">
+                <div class="control-item"><kbd>Mouse</kbd><span>Aim &amp; highlight nodes</span></div>
+                <div class="control-item"><kbd>Left Click</kbd><span>Activate / connect node</span></div>
+                <div class="control-item"><kbd>Right Click</kbd><span>Cancel active link</span></div>
+                <div class="control-item"><kbd>Space</kbd> / <kbd>Enter</kbd><span>Confirm measurement</span></div>
+                <div class="control-item"><kbd>R</kbd><span>Reset current court</span></div>
+                <div class="control-item"><kbd>Esc</kbd><span>Return to main menu</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="howto-actions">
+            <button id="backFromHowToBtn" class="stone-btn" type="button">Back to Menu</button>
+            <button id="playFromHowToBtn" class="stone-btn stone-btn--primary" type="button">Play</button>
+          </div>
         </div>
       </section>
 

@@ -9,12 +9,55 @@
 <body>
   <main class="game-shell">
     <header class="game-header">
-      <h1 class="game-title">GllyphHypsometer</h1>
-      <span class="phase-badge">Phase 1 &middot; Monolith Court</span>
+      <h1 class="game-title">Glyph Hypsometer</h1>
+      <span id="phaseBadge" class="phase-badge">Phase 2 &middot; Main Menu</span>
     </header>
 
     <div class="canvas-frame">
-      <canvas id="gameCanvas" width="960" height="600" aria-label="GllyphHypsometer game canvas"></canvas>
+      <canvas id="gameCanvas" width="960" height="600" aria-label="Glyph Hypsometer game canvas"></canvas>
+
+      <!-- Main Menu Overlay -->
+      <section id="mainMenu" class="overlay menu-overlay" aria-label="Main Menu">
+        <div class="menu-panel">
+          <p class="menu-eyebrow">Ancient Sandstone Court</p>
+          <h2 class="menu-title">Glyph Hypsometer</h2>
+          <div class="menu-divider" aria-hidden="true"></div>
+          <nav class="menu-actions" aria-label="Menu actions">
+            <button id="startBtn" class="stone-btn stone-btn--primary" type="button">Start Game</button>
+            <button id="howToPlayBtn" class="stone-btn" type="button">How to Play</button>
+            <button id="exitBtn" class="stone-btn stone-btn--subtle" type="button">Exit</button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- How to Play Overlay -->
+      <section id="howToPlayOverlay" class="overlay hidden" aria-label="How to Play">
+        <div class="menu-panel info-panel">
+          <h2 class="panel-heading">How to Play</h2>
+          <div class="menu-divider" aria-hidden="true"></div>
+          <ul class="instructions-list">
+            <li>Observe the ancient glyphs carved across the sandstone monoliths.</li>
+            <li>Measure the elevation and alignment of each monolith glyph using the hypsometer.</li>
+            <li>Stay focused as the court shifts and higher monolith tiers unlock.</li>
+          </ul>
+          <button id="backFromHowToBtn" class="stone-btn stone-btn--primary" type="button">Back to Menu</button>
+        </div>
+      </section>
+
+      <!-- Exit Overlay -->
+      <section id="exitOverlay" class="overlay hidden" aria-label="Exit screen">
+        <div class="menu-panel info-panel">
+          <h2 class="panel-heading">Farewell, Surveyor</h2>
+          <div class="menu-divider" aria-hidden="true"></div>
+          <p class="exit-message">You have stepped away from the Monolith Court. You may close this tab or return to the menu.</p>
+          <button id="returnFromExitBtn" class="stone-btn stone-btn--primary" type="button">Return to Menu</button>
+        </div>
+      </section>
+
+      <!-- In-Game Minimal HUD -->
+      <div id="inGameHud" class="ingame-hud hidden">
+        <button id="menuReturnBtn" class="stone-btn stone-btn--compact" type="button">Main Menu</button>
+      </div>
     </div>
 
     <footer class="game-footer">

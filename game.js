@@ -27,7 +27,7 @@
   // Game Variables & State
   // ---------------------------------------------------------------------------
   const gameState = {
-    mode: "environment_preview",
+    mode: "menu",
     running: true,
     elapsedTime: 0,
     frameCount: 0,
@@ -39,6 +39,73 @@
     dustMotes: [],
     monoliths: [],
   };
+
+  // ---------------------------------------------------------------------------
+  // Menu & UI Wiring
+  // ---------------------------------------------------------------------------
+  const ui = {
+    mainMenu: document.getElementById("mainMenu"),
+    howToPlayOverlay: document.getElementById("howToPlayOverlay"),
+    exitOverlay: document.getElementById("exitOverlay"),
+    inGameHud: document.getElementById("inGameHud"),
+    phaseBadge: document.getElementById("phaseBadge"),
+    statusText: document.getElementById("statusText"),
+    startBtn: document.getElementById("startBtn"),
+    howToPlayBtn: document.getElementById("howToPlayBtn"),
+    exitBtn: document.getElementById("exitBtn"),
+    backFromHowToBtn: document.getElementById("backFromHowToBtn"),
+    returnFromExitBtn: document.getElementById("returnFromExitBtn"),
+    menuReturnBtn: document.getElementById("menuReturnBtn"),
+  };
+
+  function setScreen(mode) {
+    gameState.mode = mode;
+
+    ui.mainMenu.classList.toggle("hidden", mode !== "menu");
+    ui.howToPlayOverlay.classList.toggle("hidden", mode !== "howToPlay");
+    ui.exitOverlay.classList.toggle("hidden", mode !== "exit");
+    ui.inGameHud.classList.toggle("hidden", mode !== "playing");
+
+    if (mode === "menu") {
+      ui.phaseBadge.textContent = "Phase 2 · Main Menu";
+      ui.statusText.textContent = "Main menu active • Select an option to continue";
+    } else if (mode === "howToPlay") {
+      ui.phaseBadge.textContent = "Phase 2 · How to Play";
+      ui.statusText.textContent = "Viewing instructions";
+    } else if (mode === "playing") {
+      ui.phaseBadge.textContent = "Monolith Court · Active";
+      ui.statusText.textContent = "Game active • 960 × 600";
+    } else if (mode === "exit") {
+      ui.phaseBadge.textContent = "Session Ended";
+      ui.statusText.textContent = "Exited Monolith Court";
+    }
+  }
+
+  function bindMenuEvents() {
+    ui.startBtn.addEventListener("click", () => {
+      setScreen("playing");
+    });
+
+    ui.howToPlayBtn.addEventListener("click", () => {
+      setScreen("howToPlay");
+    });
+
+    ui.backFromHowToBtn.addEventListener("click", () => {
+      setScreen("menu");
+    });
+
+    ui.exitBtn.addEventListener("click", () => {
+      setScreen("exit");
+    });
+
+    ui.returnFromExitBtn.addEventListener("click", () => {
+      setScreen("menu");
+    });
+
+    ui.menuReturnBtn.addEventListener("click", () => {
+      setScreen("menu");
+    });
+  }
 
   function initDustMotes() {
     gameState.dustMotes = Array.from({ length: CONFIG.DUST_COUNT }, (_, i) => {
@@ -77,6 +144,8 @@
     configureCanvas();
     initDustMotes();
     initMonoliths();
+    bindMenuEvents();
+    setScreen("menu");
     gameState.elapsedTime = 0;
     gameState.frameCount = 0;
     gameState.lastTimestamp = performance.now();

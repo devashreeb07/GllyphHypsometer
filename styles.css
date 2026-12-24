@@ -312,7 +312,20 @@ kbd {
   top: 14px;
   right: 14px;
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.hud-chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f6dfb9;
+  background: rgba(34, 22, 14, 0.78);
+  border: 1px solid rgba(242, 198, 130, 0.35);
+  padding: 6px 11px;
+  border-radius: 6px;
 }
 
 .game-footer {

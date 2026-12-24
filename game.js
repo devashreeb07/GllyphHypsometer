@@ -26,13 +26,29 @@
   // ---------------------------------------------------------------------------
   // Game Variables & State
   // ---------------------------------------------------------------------------
+  // ---------------------------------------------------------------------------
+  // Game States & Variables
+  // ---------------------------------------------------------------------------
+  const GAME_STATES = Object.freeze({
+    MAIN_MENU: "MAIN_MENU",
+    INSTRUCTIONS: "INSTRUCTIONS",
+    PLAYING: "PLAYING",
+    PAUSED: "PAUSED",
+    LEVEL_COMPLETED: "LEVEL_COMPLETED",
+    GAME_OVER: "GAME_OVER",
+    VICTORY: "VICTORY",
+    EXIT: "EXIT",
+  });
+
   const gameState = {
-    mode: "menu",
+    mode: GAME_STATES.MAIN_MENU,
     running: true,
     elapsedTime: 0,
     frameCount: 0,
     lastTimestamp: 0,
     dt: 0,
+    level: 1,
+    maxLevel: 3,
     score: 0,
     altitude: 0,
     camera: { x: 0, y: 0 },
@@ -41,74 +57,158 @@
   };
 
   // ---------------------------------------------------------------------------
-  // Menu & UI Wiring
+  // Screen & State Management
   // ---------------------------------------------------------------------------
   const ui = {
     mainMenu: document.getElementById("mainMenu"),
     howToPlayOverlay: document.getElementById("howToPlayOverlay"),
     exitOverlay: document.getElementById("exitOverlay"),
+    pausedOverlay: document.getElementById("pausedOverlay"),
+    levelCompletedOverlay: document.getElementById("levelCompletedOverlay"),
+    gameOverOverlay: document.getElementById("gameOverOverlay"),
+    victoryOverlay: document.getElementById("victoryOverlay"),
     inGameHud: document.getElementById("inGameHud"),
+    hudLevel: document.getElementById("hudLevel"),
     phaseBadge: document.getElementById("phaseBadge"),
     statusText: document.getElementById("statusText"),
+    levelCompleteSummary: document.getElementById("levelCompleteSummary"),
+    gameOverSummary: document.getElementById("gameOverSummary"),
+    victorySummary: document.getElementById("victorySummary"),
     startBtn: document.getElementById("startBtn"),
     howToPlayBtn: document.getElementById("howToPlayBtn"),
     exitBtn: document.getElementById("exitBtn"),
     backFromHowToBtn: document.getElementById("backFromHowToBtn"),
     playFromHowToBtn: document.getElementById("playFromHowToBtn"),
     returnFromExitBtn: document.getElementById("returnFromExitBtn"),
+    pauseBtn: document.getElementById("pauseBtn"),
     menuReturnBtn: document.getElementById("menuReturnBtn"),
+    resumeBtn: document.getElementById("resumeBtn"),
+    restartFromPauseBtn: document.getElementById("restartFromPauseBtn"),
+    menuFromPauseBtn: document.getElementById("menuFromPauseBtn"),
+    nextLevelBtn: document.getElementById("nextLevelBtn"),
+    menuFromCompleteBtn: document.getElementById("menuFromCompleteBtn"),
+    retryBtn: document.getElementById("retryBtn"),
+    menuFromGameOverBtn: document.getElementById("menuFromGameOverBtn"),
+    playAgainBtn: document.getElementById("playAgainBtn"),
+    menuFromVictoryBtn: document.getElementById("menuFromVictoryBtn"),
   };
 
-  function setScreen(mode) {
-    gameState.mode = mode;
+  function hideAllScreens() {
+    ui.mainMenu.classList.add("hidden");
+    ui.howToPlayOverlay.classList.add("hidden");
+    ui.exitOverlay.classList.add("hidden");
+    ui.pausedOverlay.classList.add("hidden");
+    ui.levelCompletedOverlay.classList.add("hidden");
+    ui.gameOverOverlay.classList.add("hidden");
+    ui.victoryOverlay.classList.add("hidden");
+    ui.inGameHud.classList.add("hidden");
+  }
 
-    ui.mainMenu.classList.toggle("hidden", mode !== "menu");
-    ui.howToPlayOverlay.classList.toggle("hidden", mode !== "howToPlay");
-    ui.exitOverlay.classList.toggle("hidden", mode !== "exit");
-    ui.inGameHud.classList.toggle("hidden", mode !== "playing");
+  function transitionTo(nextState) {
+    gameState.mode = nextState;
+    hideAllScreens();
 
-    if (mode === "menu") {
-      ui.phaseBadge.textContent = "Phase 2 · Main Menu";
-      ui.statusText.textContent = "Main menu active • Select an option to continue";
-    } else if (mode === "howToPlay") {
-      ui.phaseBadge.textContent = "Phase 3 · How to Play";
-      ui.statusText.textContent = "Viewing instructions • Back to Menu or Play";
-    } else if (mode === "playing") {
-      ui.phaseBadge.textContent = "Monolith Court · Active";
-      ui.statusText.textContent = "Game active • 960 × 600";
-    } else if (mode === "exit") {
-      ui.phaseBadge.textContent = "Session Ended";
-      ui.statusText.textContent = "Exited Monolith Court";
+    switch (nextState) {
+      case GAME_STATES.MAIN_MENU:
+        ui.mainMenu.classList.remove("hidden");
+        ui.phaseBadge.textContent = "Phase 4 · Main Menu";
+        ui.statusText.textContent = "Main menu active • Select an option to continue";
+        break;
+      case GAME_STATES.INSTRUCTIONS:
+        ui.howToPlayOverlay.classList.remove("hidden");
+        ui.phaseBadge.textContent = "Phase 4 · Instructions";
+        ui.statusText.textContent = "Viewing instructions • Back to Menu or Play";
+        break;
+      case GAME_STATES.PLAYING:
+        ui.inGameHud.classList.remove("hidden");
+        ui.hudLevel.textContent = `Level ${gameState.level}`;
+        ui.phaseBadge.textContent = `Playing · Level ${gameState.level}`;
+        ui.statusText.textContent = "Game active • Press Esc or P to pause";
+        break;
+      case GAME_STATES.PAUSED:
+        ui.pausedOverlay.classList.remove("hidden");
+        ui.phaseBadge.textContent = "Paused";
+        ui.statusText.textContent = "Simulation paused • Resume or return to menu";
+        break;
+      case GAME_STATES.LEVEL_COMPLETED:
+        ui.levelCompletedOverlay.classList.remove("hidden");
+        ui.levelCompleteSummary.textContent = `Level ${gameState.level} surveyed successfully. Proceed to Level ${gameState.level + 1}.`;
+        ui.phaseBadge.textContent = "Level Completed";
+        ui.statusText.textContent = `Level ${gameState.level} complete`;
+        break;
+      case GAME_STATES.GAME_OVER:
+        ui.gameOverOverlay.classList.remove("hidden");
+        ui.gameOverSummary.textContent = `Survey failed on Level ${gameState.level}. Score: ${gameState.score}.`;
+        ui.phaseBadge.textContent = "Game Over";
+        ui.statusText.textContent = "Game Over • Try Again or return to menu";
+        break;
+      case GAME_STATES.VICTORY:
+        ui.victoryOverlay.classList.remove("hidden");
+        ui.victorySummary.textContent = `All ${gameState.maxLevel} monolith tiers aligned! Final Score: ${gameState.score}.`;
+        ui.phaseBadge.textContent = "Victory";
+        ui.statusText.textContent = "Victory • All levels completed";
+        break;
+      case GAME_STATES.EXIT:
+        ui.exitOverlay.classList.remove("hidden");
+        ui.phaseBadge.textContent = "Session Ended";
+        ui.statusText.textContent = "Exited Monolith Court";
+        break;
+      default:
+        ui.mainMenu.classList.remove("hidden");
+        gameState.mode = GAME_STATES.MAIN_MENU;
+        break;
     }
   }
 
+  function startNewGame() {
+    gameState.level = 1;
+    gameState.score = 0;
+    gameState.altitude = 0;
+    transitionTo(GAME_STATES.PLAYING);
+  }
+
   function bindMenuEvents() {
-    ui.startBtn.addEventListener("click", () => {
-      setScreen("playing");
-    });
+    ui.startBtn.addEventListener("click", startNewGame);
+    ui.howToPlayBtn.addEventListener("click", () => transitionTo(GAME_STATES.INSTRUCTIONS));
+    ui.exitBtn.addEventListener("click", () => transitionTo(GAME_STATES.EXIT));
 
-    ui.howToPlayBtn.addEventListener("click", () => {
-      setScreen("howToPlay");
-    });
+    ui.backFromHowToBtn.addEventListener("click", () => transitionTo(GAME_STATES.MAIN_MENU));
+    ui.playFromHowToBtn.addEventListener("click", startNewGame);
+    ui.returnFromExitBtn.addEventListener("click", () => transitionTo(GAME_STATES.MAIN_MENU));
 
-    ui.backFromHowToBtn.addEventListener("click", () => {
-      setScreen("menu");
-    });
+    ui.pauseBtn.addEventListener("click", () => transitionTo(GAME_STATES.PAUSED));
+    ui.menuReturnBtn.addEventListener("click", () => transitionTo(GAME_STATES.MAIN_MENU));
 
-    ui.playFromHowToBtn.addEventListener("click", () => {
-      setScreen("playing");
-    });
+    ui.resumeBtn.addEventListener("click", () => transitionTo(GAME_STATES.PLAYING));
+    ui.restartFromPauseBtn.addEventListener("click", () => transitionTo(GAME_STATES.PLAYING));
+    ui.menuFromPauseBtn.addEventListener("click", () => transitionTo(GAME_STATES.MAIN_MENU));
 
-    ui.exitBtn.addEventListener("click", () => {
-      setScreen("exit");
+    ui.nextLevelBtn.addEventListener("click", () => {
+      if (gameState.level < gameState.maxLevel) {
+        gameState.level += 1;
+        transitionTo(GAME_STATES.PLAYING);
+      } else {
+        transitionTo(GAME_STATES.VICTORY);
+      }
     });
+    ui.menuFromCompleteBtn.addEventListener("click", () => transitionTo(GAME_STATES.MAIN_MENU));
 
-    ui.returnFromExitBtn.addEventListener("click", () => {
-      setScreen("menu");
-    });
+    ui.retryBtn.addEventListener("click", () => transitionTo(GAME_STATES.PLAYING));
+    ui.menuFromGameOverBtn.addEventListener("click", () => transitionTo(GAME_STATES.MAIN_MENU));
 
-    ui.menuReturnBtn.addEventListener("click", () => {
-      setScreen("menu");
+    ui.playAgainBtn.addEventListener("click", startNewGame);
+    ui.menuFromVictoryBtn.addEventListener("click", () => transitionTo(GAME_STATES.MAIN_MENU));
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" || event.key === "p" || event.key === "P") {
+        if (gameState.mode === GAME_STATES.PLAYING) {
+          transitionTo(GAME_STATES.PAUSED);
+        } else if (gameState.mode === GAME_STATES.PAUSED) {
+          transitionTo(GAME_STATES.PLAYING);
+        } else if (event.key === "Escape" && gameState.mode === GAME_STATES.INSTRUCTIONS) {
+          transitionTo(GAME_STATES.MAIN_MENU);
+        }
+      }
     });
   }
 
@@ -150,7 +250,7 @@
     initDustMotes();
     initMonoliths();
     bindMenuEvents();
-    setScreen("menu");
+    transitionTo(GAME_STATES.MAIN_MENU);
     gameState.elapsedTime = 0;
     gameState.frameCount = 0;
     gameState.lastTimestamp = performance.now();
@@ -161,8 +261,9 @@
   // ---------------------------------------------------------------------------
   function update(dt) {
     gameState.dt = dt;
-    gameState.elapsedTime += dt;
     gameState.frameCount += 1;
+    if (gameState.mode === GAME_STATES.PAUSED) return;
+    gameState.elapsedTime += dt;
 
     for (const mote of gameState.dustMotes) {
       mote.x += mote.speedX * dt;

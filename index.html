@@ -85,8 +85,66 @@
         </div>
       </section>
 
+      <!-- Paused Overlay -->
+      <section id="pausedOverlay" class="overlay hidden" aria-label="Paused">
+        <div class="menu-panel">
+          <p class="menu-eyebrow">Survey Suspended</p>
+          <h2 class="panel-heading">Paused</h2>
+          <div class="menu-divider" aria-hidden="true"></div>
+          <div class="menu-actions">
+            <button id="resumeBtn" class="stone-btn stone-btn--primary" type="button">Resume</button>
+            <button id="restartFromPauseBtn" class="stone-btn" type="button">Restart Level</button>
+            <button id="menuFromPauseBtn" class="stone-btn stone-btn--subtle" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Completed Overlay -->
+      <section id="levelCompletedOverlay" class="overlay hidden" aria-label="Level Completed">
+        <div class="menu-panel info-panel">
+          <p class="menu-eyebrow">Alignment Locked</p>
+          <h2 class="panel-heading">Level Completed</h2>
+          <div class="menu-divider" aria-hidden="true"></div>
+          <p id="levelCompleteSummary" class="exit-message">Level 1 surveyed successfully. Proceed to the next monolith tier.</p>
+          <div class="howto-actions">
+            <button id="menuFromCompleteBtn" class="stone-btn" type="button">Main Menu</button>
+            <button id="nextLevelBtn" class="stone-btn stone-btn--primary" type="button">Next Level</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="gameOverOverlay" class="overlay hidden" aria-label="Game Over">
+        <div class="menu-panel info-panel">
+          <p class="menu-eyebrow">Survey Failed</p>
+          <h2 class="panel-heading">Game Over</h2>
+          <div class="menu-divider" aria-hidden="true"></div>
+          <p id="gameOverSummary" class="exit-message">The sun set before the monolith glyphs could be aligned.</p>
+          <div class="howto-actions">
+            <button id="menuFromGameOverBtn" class="stone-btn" type="button">Main Menu</button>
+            <button id="retryBtn" class="stone-btn stone-btn--primary" type="button">Try Again</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory Overlay -->
+      <section id="victoryOverlay" class="overlay hidden" aria-label="Victory">
+        <div class="menu-panel info-panel">
+          <p class="menu-eyebrow">Court Mastered</p>
+          <h2 class="panel-heading">Victory</h2>
+          <div class="menu-divider" aria-hidden="true"></div>
+          <p id="victorySummary" class="exit-message">Every sandstone monolith has been measured and aligned.</p>
+          <div class="howto-actions">
+            <button id="menuFromVictoryBtn" class="stone-btn" type="button">Main Menu</button>
+            <button id="playAgainBtn" class="stone-btn stone-btn--primary" type="button">Play Again</button>
+          </div>
+        </div>
+      </section>
+
       <!-- In-Game Minimal HUD -->
       <div id="inGameHud" class="ingame-hud hidden">
+        <span id="hudLevel" class="hud-chip">Level 1</span>
+        <button id="pauseBtn" class="stone-btn stone-btn--compact" type="button">Pause</button>
         <button id="menuReturnBtn" class="stone-btn stone-btn--compact" type="button">Main Menu</button>
       </div>
     </div>

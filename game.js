@@ -10,6 +10,18 @@
     HORIZON_Y: 315,
     MAX_DT: 0.05,
     DUST_COUNT: 42,
+    PLAYER_BOUNDS: {
+      minX: 132,
+      maxX: 828,
+      minY: 334,
+      maxY: 558,
+    },
+  };
+
+  const LEVEL_START_POSITIONS = {
+    1: { x: 480, y: 505 },
+    2: { x: 250, y: 515 },
+    3: { x: 710, y: 515 },
   };
 
   const canvas = document.getElementById("gameCanvas");
@@ -52,9 +64,31 @@
     score: 0,
     altitude: 0,
     camera: { x: 0, y: 0 },
+    player: {
+      x: 480,
+      y: 505,
+      radius: 16,
+      speed: 215,
+      facing: 1,
+      isMoving: false,
+      animTime: 0,
+      stride: 0,
+    },
+    keys: new Set(),
     dustMotes: [],
     monoliths: [],
   };
+
+  function resetPlayerToStart() {
+    const start = LEVEL_START_POSITIONS[gameState.level] || LEVEL_START_POSITIONS[1];
+    gameState.player.x = start.x;
+    gameState.player.y = start.y;
+    gameState.player.facing = 1;
+    gameState.player.isMoving = false;
+    gameState.player.animTime = 0;
+    gameState.player.stride = 0;
+    gameState.keys.clear();
+  }
 
   // ---------------------------------------------------------------------------
   // Screen & State Management
@@ -164,7 +198,33 @@
     gameState.level = 1;
     gameState.score = 0;
     gameState.altitude = 0;
+    resetPlayerToStart();
     transitionTo(GAME_STATES.PLAYING);
+  }
+
+  function bindInputEvents() {
+    const movementKeys = new Set([
+      "w", "a", "s", "d",
+      "W", "A", "S", "D",
+      "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+    ]);
+
+    window.addEventListener("keydown", (event) => {
+      if (movementKeys.has(event.key)) {
+        if (event.key.startsWith("Arrow")) event.preventDefault();
+        gameState.keys.add(event.key.toLowerCase());
+      }
+    });
+
+    window.addEventListener("keyup", (event) => {
+      if (movementKeys.has(event.key)) {
+        gameState.keys.delete(event.key.toLowerCase());
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      gameState.keys.clear();
+    });
   }
 
   function bindMenuEvents() {
@@ -180,12 +240,16 @@
     ui.menuReturnBtn.addEventListener("click", () => transitionTo(GAME_STATES.MAIN_MENU));
 
     ui.resumeBtn.addEventListener("click", () => transitionTo(GAME_STATES.PLAYING));
-    ui.restartFromPauseBtn.addEventListener("click", () => transitionTo(GAME_STATES.PLAYING));
+    ui.restartFromPauseBtn.addEventListener("click", () => {
+      resetPlayerToStart();
+      transitionTo(GAME_STATES.PLAYING);
+    });
     ui.menuFromPauseBtn.addEventListener("click", () => transitionTo(GAME_STATES.MAIN_MENU));
 
     ui.nextLevelBtn.addEventListener("click", () => {
       if (gameState.level < gameState.maxLevel) {
         gameState.level += 1;
+        resetPlayerToStart();
         transitionTo(GAME_STATES.PLAYING);
       } else {
         transitionTo(GAME_STATES.VICTORY);
@@ -193,7 +257,10 @@
     });
     ui.menuFromCompleteBtn.addEventListener("click", () => transitionTo(GAME_STATES.MAIN_MENU));
 
-    ui.retryBtn.addEventListener("click", () => transitionTo(GAME_STATES.PLAYING));
+    ui.retryBtn.addEventListener("click", () => {
+      resetPlayerToStart();
+      transitionTo(GAME_STATES.PLAYING);
+    });
     ui.menuFromGameOverBtn.addEventListener("click", () => transitionTo(GAME_STATES.MAIN_MENU));
 
     ui.playAgainBtn.addEventListener("click", startNewGame);
@@ -250,6 +317,8 @@
     initDustMotes();
     initMonoliths();
     bindMenuEvents();
+    bindInputEvents();
+    resetPlayerToStart();
     transitionTo(GAME_STATES.MAIN_MENU);
     gameState.elapsedTime = 0;
     gameState.frameCount = 0;
@@ -259,11 +328,53 @@
   // ---------------------------------------------------------------------------
   // Update
   // ---------------------------------------------------------------------------
+  function updatePlayer(dt) {
+    const p = gameState.player;
+    p.animTime += dt;
+
+    if (gameState.mode !== GAME_STATES.PLAYING) {
+      p.isMoving = false;
+      return;
+    }
+
+    let dx = 0;
+    let dy = 0;
+
+    if (gameState.keys.has("a") || gameState.keys.has("arrowleft")) dx -= 1;
+    if (gameState.keys.has("d") || gameState.keys.has("arrowright")) dx += 1;
+    if (gameState.keys.has("w") || gameState.keys.has("arrowup")) dy -= 1;
+    if (gameState.keys.has("s") || gameState.keys.has("arrowdown")) dy += 1;
+
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      dx /= len;
+      dy /= len;
+
+      p.x += dx * p.speed * dt;
+      p.y += dy * p.speed * dt;
+      p.isMoving = true;
+      p.stride += dt * 11;
+
+      if (dx > 0.05) p.facing = 1;
+      else if (dx < -0.05) p.facing = -1;
+    } else {
+      p.isMoving = false;
+      p.stride = 0;
+    }
+
+    // Keep player inside the walkable sandstone court boundaries.
+    const b = CONFIG.PLAYER_BOUNDS;
+    p.x = Math.max(b.minX, Math.min(b.maxX, p.x));
+    p.y = Math.max(b.minY, Math.min(b.maxY, p.y));
+  }
+
   function update(dt) {
     gameState.dt = dt;
     gameState.frameCount += 1;
     if (gameState.mode === GAME_STATES.PAUSED) return;
     gameState.elapsedTime += dt;
+
+    updatePlayer(dt);
 
     for (const mote of gameState.dustMotes) {
       mote.x += mote.speedX * dt;
@@ -527,6 +638,110 @@
     }
   }
 
+  function drawPlayer() {
+    if (
+      gameState.mode === GAME_STATES.MAIN_MENU ||
+      gameState.mode === GAME_STATES.INSTRUCTIONS ||
+      gameState.mode === GAME_STATES.EXIT
+    ) {
+      return;
+    }
+
+    const p = gameState.player;
+    const bob = p.isMoving
+      ? Math.abs(Math.sin(p.stride)) * 3.8
+      : Math.sin(p.animTime * 2.6) * 1.6;
+    const legSwing = p.isMoving ? Math.sin(p.stride) * 7 : 0;
+    const cloakSway = p.isMoving
+      ? Math.sin(p.stride * 0.9) * 3.5
+      : Math.sin(p.animTime * 2.2) * 1.5;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+
+    // Contact shadow on the sandstone floor
+    ctx.fillStyle = "rgba(32, 18, 8, 0.42)";
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 17, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Flip horizontally based on facing direction
+    ctx.scale(p.facing, 1);
+
+    // Legs / boots
+    ctx.strokeStyle = "#3a2516";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-4, -10 - bob * 0.3);
+    ctx.lineTo(-4 - legSwing, -1);
+    ctx.moveTo(4, -10 - bob * 0.3);
+    ctx.lineTo(4 + legSwing, -1);
+    ctx.stroke();
+
+    // Flowing sandstone-teal traveler cloak
+    const cloakGrad = ctx.createLinearGradient(-14, -36 - bob, 14, -8 - bob);
+    cloakGrad.addColorStop(0, "#2f5d62");
+    cloakGrad.addColorStop(1, "#1e3a3e");
+    ctx.fillStyle = cloakGrad;
+    ctx.beginPath();
+    ctx.moveTo(-10, -34 - bob);
+    ctx.lineTo(10, -34 - bob);
+    ctx.lineTo(14 + cloakSway * 0.4, -8 - bob * 0.4);
+    ctx.lineTo(-15 - cloakSway * 0.4, -8 - bob * 0.4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Warm golden sash trim
+    ctx.fillStyle = "#e8b366";
+    ctx.fillRect(-10, -24 - bob, 20, 3);
+
+    // Head & wrapped hood
+    ctx.fillStyle = "#f0cda0";
+    ctx.beginPath();
+    ctx.arc(0, -40 - bob, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#c98b52";
+    ctx.beginPath();
+    ctx.arc(0, -41 - bob, 9.2, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.closePath();
+    ctx.fill();
+
+    // Conical surveyor sun hat
+    ctx.fillStyle = "#d9a96d";
+    ctx.beginPath();
+    ctx.moveTo(-15, -45 - bob);
+    ctx.lineTo(0, -56 - bob);
+    ctx.lineTo(15, -45 - bob);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#6e4625";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Hypsometer staff held forward with glowing amber beacon
+    ctx.strokeStyle = "#5c3b20";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(13, -3 - bob * 0.2);
+    ctx.lineTo(15, -48 - bob);
+    ctx.stroke();
+
+    const glow = 0.6 + 0.35 * Math.sin(p.animTime * 4);
+    ctx.fillStyle = `rgba(255, 208, 112, ${glow.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(15, -49 - bob, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fff4d2";
+    ctx.beginPath();
+    ctx.arc(15, -49 - bob, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
   function drawDustMotes() {
     for (const mote of gameState.dustMotes) {
       const twinkle = 0.65 + 0.35 * Math.sin(gameState.elapsedTime * 2 + mote.phase);
@@ -558,6 +773,7 @@
     drawDistantMesas();
     drawCourtFloor();
     drawMonoliths();
+    drawPlayer();
     drawDustMotes();
     drawVignette();
   }

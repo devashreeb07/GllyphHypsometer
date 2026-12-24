@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GllyphHypsometer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="game-header">
+      <h1 class="game-title">GllyphHypsometer</h1>
+      <span class="phase-badge">Phase 1 &middot; Monolith Court</span>
+    </header>
+
+    <div class="canvas-frame">
+      <canvas id="gameCanvas" width="960" height="600" aria-label="GllyphHypsometer game canvas"></canvas>
+    </div>
+
+    <footer class="game-footer">
+      <span id="statusText">Rendering loop active &bull; 960 &times; 600</span>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
